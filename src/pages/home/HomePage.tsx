@@ -1,4 +1,4 @@
-export default function App() {
+export default function HomePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-6 text-neutral-100">
       <div className="max-w-2xl text-center">
