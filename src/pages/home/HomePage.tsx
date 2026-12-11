@@ -1,6 +1,8 @@
+import { Link } from 'react-router'
+
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-6 text-neutral-100">
+    <section className="flex flex-1 items-center justify-center px-6 py-20">
       <div className="max-w-2xl text-center">
         <p className="mb-6 text-xs tracking-[0.4em] text-neutral-500">
           INTERACTIVE THOUGHT LAB
@@ -18,14 +20,26 @@ export default function HomePage() {
 
         <p className="leading-8 text-neutral-400">
           这里没有正确答案，只有不同的初始条件、
-          <br />
+          <br className="hidden sm:block" />
           不同的选择，以及由此产生的世界。
         </p>
 
-        <p className="mt-16 text-xs tracking-widest text-neutral-500">
-          V0.2.0 · FOUNDATION IN DEVELOPMENT
-        </p>
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link
+            to="/lab"
+            className="rounded-full bg-neutral-100 px-7 py-3 text-sm font-medium text-neutral-950 transition-colors hover:bg-neutral-300"
+          >
+            探索思想实验
+          </Link>
+
+          <Link
+            to="/about"
+            className="rounded-full border border-neutral-700 px-7 py-3 text-sm text-neutral-300 transition-colors hover:border-neutral-400"
+          >
+            关于项目
+          </Link>
+        </div>
       </div>
-    </main>
+    </section>
   )
 }
