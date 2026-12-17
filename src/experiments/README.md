@@ -11,4 +11,4 @@
 - 允许不同实验采用不同的表现形式和技术方案。
 - 不为尚不存在的需求提前设计通用游戏引擎。
 
-当前版本暂未接入具体思想实验。
+当前版本暂未接入具体思想实验，`registry.ts` 仅维护六大领域象限坐标与空作品列表，遵循诚实星图原则。完整规范见 [docs/design-system-and-architecture.md](../../docs/design-system-and-architecture.md)。
