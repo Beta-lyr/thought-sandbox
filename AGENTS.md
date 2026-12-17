@@ -16,7 +16,13 @@ Thought Sandbox 是使用 React、TypeScript、Vite 和 Tailwind CSS 的单页�
 - `npm run build` 运行 TypeScript 检查并生成 `dist/`。
 - `npm run preview` 预览构建产物。`npm run cf:dev` 构建后启动 Wrangler 本地服务器。
 
-运行测试、lint、构建或代码生成前，确认缓存和临时目录在工作区外。默认构建会写入 `node_modules/.tmp/`，须先移出 TypeScript 缓存。系统默认缓存目录不可写时，停止并报告。在仓库内生成临时产物须由用户明确指定输出目录，完成后列出文件。
+运行测试、lint、构建或代码生成时，允许使用已被 `.gitignore` 忽略的标准工具缓存目录（如 `node_modules/.tmp/`、`node_modules/.vite/`），无需修改 `tsconfig*.json` 里的默认 `tsBuildInfoFile` 路径；但不要在仓库内创建未被忽略的临时产物（确需写入仓库内指定目录时须由用户明确指定，完成后列出文件）。
+
+## 部署与 CI/CD
+
+- 站点通过 **Cloudflare Workers Static Assets** 托管部署，配置位于 `wrangler.jsonc`（`assets.directory: "./dist"`，`not_found_handling: "single-page-application"`）。
+- `main` 分支更新并推送到远端后，会触发 Cloudflare 自动构建与部署（执行构建输出 `./dist/`）。
+- 本项目为纯前端静态站点，无服务端 Worker 业务逻辑；Three.js / WebGL / Canvas / 模拟计算全部打包进 `./dist/assets/` 并在访客浏览器端运行（需注意单个静态资源文件不超过 Workers Static Assets 的 25 MiB 上限，重型渲染库通过路由按需懒加载分包）。
 
 ## 代码风格
 
