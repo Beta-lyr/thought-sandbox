@@ -88,19 +88,37 @@ export default function HomePage() {
           )}
 
           <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-rule pt-5">
-            <Link
-              to="/lab"
-              className="inline-flex min-h-9 items-center rounded-[2px] border border-brass px-4 text-sm text-brass transition-colors hover:bg-brass hover:text-canvas"
-            >
-              浏览目录
-            </Link>
-
-            <Link
-              to="/about"
-              className="inline-flex min-h-9 items-center border-b border-rule-strong pb-0.5 text-sm text-ink transition-colors hover:border-brass hover:text-brass"
-            >
-              关于项目
-            </Link>
+            {selectedExperiment ? (
+              <>
+                <Link
+                  to={`/lab/${selectedExperiment.slug}`}
+                  className="inline-flex min-h-9 items-center rounded-[2px] border border-brass px-4 text-sm text-brass transition-colors hover:bg-brass hover:text-canvas"
+                >
+                  进入实验
+                </Link>
+                <Link
+                  to="/lab"
+                  className="inline-flex min-h-9 items-center border-b border-rule-strong pb-0.5 text-sm text-ink transition-colors hover:border-brass hover:text-brass"
+                >
+                  浏览目录
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/lab"
+                  className="inline-flex min-h-9 items-center rounded-[2px] border border-brass px-4 text-sm text-brass transition-colors hover:bg-brass hover:text-canvas"
+                >
+                  浏览目录
+                </Link>
+                <Link
+                  to="/about"
+                  className="inline-flex min-h-9 items-center border-b border-rule-strong pb-0.5 text-sm text-ink transition-colors hover:border-brass hover:text-brass"
+                >
+                  关于项目
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

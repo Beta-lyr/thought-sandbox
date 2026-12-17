@@ -93,7 +93,7 @@
 ```text
 src/
 ├── app/            # 应用入口与路由表（App.tsx / router.tsx）
-├── layouts/        # 公共页面壳（SiteLayout.tsx；规划 ExperimentLayout.tsx）
+├── layouts/        # 公共页面壳（SiteLayout.tsx / ExperimentLayout.tsx）
 ├── pages/          # 路由页面（home / experiments / about / not-found）
 ├── experiments/    # 各独立实验模块与统一注册表（registry.ts）
 ├── shared/         # 轻量公共能力，不依赖 app、pages、layouts 或具体实验
@@ -103,7 +103,7 @@ src/
 ### 4.3 双布局解耦
 
 - **`SiteLayout`（已实现）**：服务于 `/`、`/lab`、`/about` 与 `*`（404）。保持古典星图统一外壳、顶栏导航、skip-link 与简洁页脚（版本号与 `package.json` 的 `0.1.0` 对齐）。
-- **`ExperimentLayout`（规划，接入首个实验时实现）**：服务于 `/lab/:slug`。全屏释放画布，隐藏网站页眉页脚，仅在角落提供可收起的极简控制条（返回星图/目录、编号与标题、暂停/重置、说明与假设抽屉）。**不得把外壳颜色强加给实验画布本身。**
+- **`ExperimentLayout`（已实现）**：服务于 `/lab/:slug`（由 `router.tsx` 基于 `EXPERIMENTS` 动态注册并懒加载）。全屏释放画布，隐藏网站页眉页脚，内置错误边界与加载态，并在角落提供可收起的极简控制条（返回星图/目录、编号与标题、说明与假设抽屉，支持 `Escape` 关闭）。实验自身的启停、重置与参数调节由实验模块内部负责；未登记的 `slug` 会落入 `SiteLayout` 的 404 页面。**不得把外壳颜色强加给实验画布本身。**
 
 ### 4.4 作品注册表约定（`src/experiments/registry.ts`）
 
@@ -120,7 +120,7 @@ src/
 2. `render/`：Canvas 2D / PixiJS / Three.js 绘制与画布输入绑定，仅读取模型状态或快照。
 3. `ui/` 与入口组件：薄 React 壳，负责挂载画布、节流展示统计信息与呈现“规则与假设”说明。
 
-## 5. 本阶段范围边界
+## 5. 当前阶段状态
 
-- **本阶段完成**：固定本设计规范文档、建立色彩与排版 Tokens、实现 `registry.ts` 空注册表与六大领域象限、将 `SiteLayout` 与 `/`、`/lab`、`/about`、404 页面全面重构为古典星图风格。
-- **本阶段不做**：不实现《善恶之间》Demo、不安装渲染引擎依赖（PixiJS / Three.js / D3）、不提前实现完整 `ExperimentLayout` 与 `/lab/:slug` 路由页面。
+- **已完成**：固定本设计规范文档、建立色彩与排版 Tokens、实现 `registry.ts` 空注册表与六大领域象限、完成 `SiteLayout` 与 `/`、`/lab`、`/about`、404 页面重构，并打通 `ExperimentLayout`、`/lab/:slug` 动态懒加载路由及错误边界。
+- **下一步**：确定首个思想实验 Demo 的玩法规则、体验瞬间与渲染技术选型后再独立实现；尚未安装 PixiJS / Three.js / D3 等渲染依赖。

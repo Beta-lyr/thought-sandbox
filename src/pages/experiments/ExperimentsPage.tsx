@@ -100,7 +100,12 @@ export default function ExperimentsPage() {
                     {experiment.id}
                   </td>
                   <td className="px-4 py-4 font-serif text-base text-ink">
-                    {experiment.title}
+                    <Link
+                      to={`/lab/${experiment.slug}`}
+                      className="text-ink underline-offset-4 transition-colors hover:text-brass hover:underline"
+                    >
+                      {experiment.title}
+                    </Link>
                   </td>
                   <td className="px-4 py-4 text-xs text-ink-muted">
                     {domainMap.get(experiment.domainId) ?? experiment.domainId}

@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 
+import { EXPERIMENTS } from '@/experiments/registry'
 import SiteLayout from '@/layouts/SiteLayout'
+import ExperimentLayout from '@/layouts/ExperimentLayout'
 import HomePage from '@/pages/home/HomePage'
 import ExperimentsPage from '@/pages/experiments/ExperimentsPage'
 import AboutPage from '@/pages/about/AboutPage'
@@ -29,4 +31,17 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  ...EXPERIMENTS.map((experiment) => ({
+    path: `/lab/${experiment.slug}`,
+    element: <ExperimentLayout experiment={experiment} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => {
+          const mod = await experiment.load()
+          return { Component: mod.default }
+        },
+      },
+    ],
+  })),
 ])
