@@ -1,13 +1,46 @@
 @import "tailwindcss";
 
-:root {
-  font-family:
-    system-ui,
+@theme {
+  --color-canvas: #12161b;
+  --color-plate: #101419;
+  --color-surface: #181e25;
+  --color-ink: #e6e0d2;
+  --color-ink-muted: #9da4ab;
+  --color-brass: #c9af7f;
+  --color-brass-soft: rgba(201, 175, 127, 0.28);
+  --color-rule: rgba(230, 224, 210, 0.16);
+  --color-rule-strong: rgba(230, 224, 210, 0.44);
+
+  --font-serif:
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    "Source Han Serif SC",
+    "SimSun",
+    Georgia,
+    serif;
+  --font-sans:
     -apple-system,
     BlinkMacSystemFont,
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "Noto Sans CJK SC",
     "Segoe UI",
     sans-serif;
+  --font-mono:
+    ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
 
+:root {
+  color-scheme: dark;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,8 +51,71 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 #root {
   min-height: 100vh;
+}
+
+::selection {
+  background-color: rgba(201, 175, 127, 0.28);
+  color: var(--color-ink);
+}
+
+:where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+  border: 1px solid var(--color-brass);
+  border-radius: 2px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: 8px 14px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .skip-link:focus-visible {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
