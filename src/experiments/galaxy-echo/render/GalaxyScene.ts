@@ -31,8 +31,6 @@ import {
   OBSERVER_PRESETS,
   PULSE_DURATION_SECONDS,
   generateGalaxyBuffers,
-  sliderToYears,
-  yearsToSlider,
 } from '@/experiments/galaxy-echo/model/galaxyModel'
 import {
   BACKGROUND_STAR_FRAGMENT,
@@ -45,10 +43,27 @@ import {
   LIGHT_SHELL_VERTEX,
 } from '@/experiments/galaxy-echo/render/shaders'
 
-const DEFAULT_CAMERA_POS = new Vector3(54, 48, 72)
-const DEFAULT_CAMERA_TARGET = new Vector3(0, -2, 0)
+const CAMERA_FOV_DEG = 42
+const CAMERA_DIR = new Vector3(44, 72, 76).normalize()
+const DESKTOP_CAMERA_DIST = 132
+const DESKTOP_TARGET = new Vector3(0, -10, 0)
+const PORTRAIT_TARGET = new Vector3(0, -14, 0)
 const GALACTIC_PLANE = new Plane(new Vector3(0, 1, 0), 0)
 const MAX_OBSERVER_RADIUS = 48
+
+function getFramedCamera(aspect: number) {
+  const halfFovV = (CAMERA_FOV_DEG * Math.PI) / 360
+  const tanHalfH = Math.tan(halfFovV) * Math.max(aspect, 0.35)
+  // 窄屏竖屏下按水平视场动态拉远距离，确保直径 10 万光年星盘与外缘信标不被裁切
+  const fitHorizontalDist = (GALAXY_RADIUS_KLY + 6) / (tanHalfH * 0.92)
+  const distance = Math.min(340, Math.max(DESKTOP_CAMERA_DIST, fitHorizontalDist))
+  const target = aspect < 0.85 ? PORTRAIT_TARGET : DESKTOP_TARGET
+  return {
+    position: CAMERA_DIR.clone().multiplyScalar(distance).add(target),
+    target: target.clone(),
+    maxDistance: Math.max(220, distance * 1.65),
+  }
+}
 
 export interface GalaxySceneCallbacks {
   onYearsChange: (years: number) => void
@@ -117,10 +132,12 @@ export class GalaxyScene {
     0,
     OBSERVER_PRESETS[0].z,
   )
+  /** 连续浮点回望时间（年），自动脉冲按恒定光速匀速外扩 */
   private lookbackYears = DEFAULT_LOOKBACK_YEARS
   private playing = false
   private disposed = false
   private contextLost = false
+  private hasUserInteracted = false
   private rafId = 0
   private lastFrameMs = 0
   private elapsedSeconds = 0
@@ -154,17 +171,18 @@ export class GalaxyScene {
     canvas.setAttribute('aria-hidden', 'true')
     container.appendChild(canvas)
 
+    const initialFraming = getFramedCamera(width / height)
     this.scene = new Scene()
-    this.camera = new PerspectiveCamera(42, width / height, 0.5, 900)
-    this.camera.position.copy(DEFAULT_CAMERA_POS)
+    this.camera = new PerspectiveCamera(CAMERA_FOV_DEG, width / height, 0.5, 1100)
+    this.camera.position.copy(initialFraming.position)
 
     this.controls = new OrbitControls(this.camera, canvas)
-    this.controls.target.copy(DEFAULT_CAMERA_TARGET)
+    this.controls.target.copy(initialFraming.target)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.06
     this.controls.enablePan = false
     this.controls.minDistance = 16
-    this.controls.maxDistance = 195
+    this.controls.maxDistance = initialFraming.maxDistance
     this.controls.maxPolarAngle = Math.PI * 0.88
     this.controls.minPolarAngle = 0.14
     this.controls.autoRotate = !this.reducedMotion
@@ -427,6 +445,7 @@ export class GalaxyScene {
   }
 
   private handleControlsStart = () => {
+    this.hasUserInteracted = true
     this.controls.autoRotate = false
   }
 
@@ -472,12 +491,21 @@ export class GalaxyScene {
     if (this.disposed || this.contextLost) return
     const width = Math.max(this.container.clientWidth, 1)
     const height = Math.max(this.container.clientHeight, 1)
+    const aspect = width / height
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
 
-    this.camera.aspect = width / height
+    this.camera.aspect = aspect
     this.camera.updateProjectionMatrix()
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
+
+    const framing = getFramedCamera(aspect)
+    this.controls.maxDistance = framing.maxDistance
+    if (!this.hasUserInteracted) {
+      this.camera.position.copy(framing.position)
+      this.controls.target.copy(framing.target)
+      this.controls.update()
+    }
 
     this.starMaterial.uniforms.uPixelRatio.value = pixelRatio
     this.dustMaterial.uniforms.uPixelRatio.value = pixelRatio
@@ -488,7 +516,7 @@ export class GalaxyScene {
     if (this.disposed || this.contextLost) return
     this.rafId = requestAnimationFrame(this.tick)
 
-    const dt = Math.min(0.05, Math.max(0, (nowMs - this.lastFrameMs) / 1000))
+    const dt = Math.min(0.1, Math.max(0, (nowMs - this.lastFrameMs) / 1000))
     this.lastFrameMs = nowMs
 
     if (!this.reducedMotion) {
@@ -497,14 +525,15 @@ export class GalaxyScene {
     }
 
     if (this.playing) {
-      const nextT = yearsToSlider(this.lookbackYears) + dt / PULSE_DURATION_SECONDS
-      const wrappedT = nextT > 1 ? 0 : nextT
-      this.lookbackYears = sliderToYears(wrappedT)
+      this.lookbackYears += (MAX_LOOKBACK_YEARS / PULSE_DURATION_SECONDS) * dt
+      if (this.lookbackYears > MAX_LOOKBACK_YEARS) {
+        this.lookbackYears = 0
+      }
       this.syncShellUniforms()
 
       if (nowMs - this.lastEmitMs >= 80) {
         this.lastEmitMs = nowMs
-        this.callbacks.onYearsChange(this.lookbackYears)
+        this.callbacks.onYearsChange(Math.round(this.lookbackYears))
       }
     }
 
@@ -528,8 +557,14 @@ export class GalaxyScene {
   }
 
   resetView() {
-    this.camera.position.copy(DEFAULT_CAMERA_POS)
-    this.controls.target.copy(DEFAULT_CAMERA_TARGET)
+    const aspect =
+      Math.max(this.container.clientWidth, 1) /
+      Math.max(this.container.clientHeight, 1)
+    const framing = getFramedCamera(aspect)
+    this.hasUserInteracted = false
+    this.camera.position.copy(framing.position)
+    this.controls.target.copy(framing.target)
+    this.controls.maxDistance = framing.maxDistance
     this.controls.autoRotate = !this.reducedMotion
     this.controls.update()
   }

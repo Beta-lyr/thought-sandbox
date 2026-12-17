@@ -37,28 +37,28 @@ export default function ExperimentsPage() {
       </div>
 
       <div className="mt-8 overflow-x-auto border border-rule bg-plate">
-        <table className="w-full min-w-[600px] border-collapse text-left">
+        <table className="w-full min-w-[700px] border-collapse text-left">
           <caption className="visually-hidden">
             思想沙盒已发布与可体验实验目录
           </caption>
           <thead>
             <tr className="border-b border-rule-strong font-mono text-xs text-ink-muted">
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-normal">
                 编号
               </th>
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-normal">
                 作品
               </th>
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-normal">
                 领域
               </th>
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="min-w-[240px] px-4 py-3 font-normal">
                 核心追问
               </th>
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-normal">
                 媒介
               </th>
-              <th scope="col" className="px-4 py-3 font-normal">
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-normal">
                 状态
               </th>
             </tr>
@@ -96,27 +96,30 @@ export default function ExperimentsPage() {
                   key={experiment.slug}
                   className="border-b border-rule transition-colors last:border-b-0 hover:bg-surface"
                 >
-                  <td className="px-4 py-4 font-mono text-xs text-brass tabular-nums">
+                  <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-brass tabular-nums">
                     {experiment.id}
                   </td>
-                  <td className="px-4 py-4 font-serif text-base text-ink">
+                  <td className="whitespace-nowrap px-4 py-4 font-serif text-base text-ink">
                     <Link
                       to={`/lab/${experiment.slug}`}
-                      className="text-ink underline-offset-4 transition-colors hover:text-brass hover:underline"
+                      className="inline-flex items-center gap-1.5 border-b border-brass/50 pb-0.5 text-ink transition-colors hover:border-brass hover:text-brass"
                     >
-                      {experiment.title}
+                      <span>{experiment.title}</span>
+                      <span aria-hidden="true" className="text-xs text-brass">
+                        →
+                      </span>
                     </Link>
                   </td>
-                  <td className="px-4 py-4 text-xs text-ink-muted">
+                  <td className="whitespace-nowrap px-4 py-4 text-xs text-ink-muted">
                     {domainMap.get(experiment.domainId) ?? experiment.domainId}
                   </td>
-                  <td className="px-4 py-4 text-sm text-ink-muted">
+                  <td className="min-w-[240px] px-4 py-4 text-sm text-ink-muted">
                     {experiment.question}
                   </td>
-                  <td className="px-4 py-4 font-mono text-xs text-ink-muted">
+                  <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-ink-muted">
                     {experiment.medium}
                   </td>
-                  <td className="px-4 py-4 text-xs text-brass">
+                  <td className="whitespace-nowrap px-4 py-4 text-xs text-brass">
                     {experiment.status === 'demo' ? 'Demo' : '已发布'}
                   </td>
                 </tr>

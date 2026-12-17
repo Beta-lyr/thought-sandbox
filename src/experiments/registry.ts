@@ -107,8 +107,8 @@ export const EXPERIMENTS: readonly ExperimentMeta[] = [
     coord: {
       ra: '21h 40m',
       dec: '+42°',
-      x: 0.4,
-      y: 0.265,
+      x: 0.413,
+      y: 0.296,
     },
     question:
       '抬头望见的星空从来不是“现在”——当光需要数万年穿过星系，我们同一眼看到的究竟是什么？',

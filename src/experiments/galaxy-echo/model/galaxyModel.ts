@@ -168,9 +168,9 @@ function lerpColor(
 /** 克制的黑体星色表（避免紫青赛博霓虹） */
 const STAR_WARM_CORE: readonly [number, number, number] = [0.96, 0.87, 0.69]
 const STAR_GOLD: readonly [number, number, number] = [0.91, 0.77, 0.56]
-const STAR_IVORY: readonly [number, number, number] = [0.93, 0.91, 0.86]
-const STAR_STEEL_BLUE: readonly [number, number, number] = [0.69, 0.8, 0.91]
-const STAR_OCHRE_RIM: readonly [number, number, number] = [0.74, 0.56, 0.42]
+const STAR_IVORY: readonly [number, number, number] = [0.94, 0.92, 0.87]
+const STAR_STEEL_BLUE: readonly [number, number, number] = [0.72, 0.84, 0.96]
+const STAR_OCHRE_RIM: readonly [number, number, number] = [0.77, 0.59, 0.44]
 
 export interface GalaxyGenerationOptions {
   seed?: number
@@ -193,8 +193,8 @@ export function generateGalaxyBuffers({
   const brightness = new Float32Array(starCount)
 
   const armCount = 4
-  const bulgeCutoff = Math.floor(starCount * 0.19)
-  const armCutoff = Math.floor(starCount * 0.86)
+  const bulgeCutoff = Math.floor(starCount * 0.16)
+  const armCutoff = Math.floor(starCount * 0.88)
 
   for (let i = 0; i < starCount; i++) {
     let x: number
@@ -205,49 +205,51 @@ export function generateGalaxyBuffers({
     let lum: number
 
     if (i < bulgeCutoff) {
-      // 椭圆核球：暖白/淡金致密星群
+      // 椭圆核球：暖白/淡金致密星群（克制亮度，不盖过旋臂）
       const r = Math.pow(rand(), 1.9) * 11.5
       const theta = rand() * Math.PI * 2
       const stretch = 1.18
       x = Math.cos(theta) * r * stretch + gaussian(rand) * 0.9
       z = Math.sin(theta) * r + gaussian(rand) * 0.9
-      y = gaussian(rand) * (2.8 * Math.exp(-r / 9.5) + 0.35)
+      y = gaussian(rand) * (2.6 * Math.exp(-r / 9.5) + 0.35)
 
       const radialT = r / 11.5
       rgb = lerpColor(STAR_WARM_CORE, STAR_GOLD, radialT * 0.85)
-      size = 0.95 + Math.pow(rand(), 3) * 2.2
-      lum = 0.55 + (1 - radialT) * 0.45
+      size = 0.88 + Math.pow(rand(), 3) * 1.85
+      lum = 0.44 + (1 - radialT) * 0.36
     } else if (i < armCutoff) {
-      // 四条对数旋臂（2 条主旋臂更浓密，2 条次旋臂更柔）
-      const armIndex = i % armCount
+      // 四条对数旋臂（2 条主旋臂更浓密紧凑，2 条次旋臂更柔和，形成清晰螺旋结构）
+      const armRoll = rand()
+      const armIndex =
+        armRoll < 0.36 ? 0 : armRoll < 0.72 ? 2 : armRoll < 0.86 ? 1 : 3
       const isMajor = armIndex % 2 === 0
       const baseAngle = (armIndex / armCount) * Math.PI * 2
 
-      const radius = 3.5 + Math.pow(rand(), 1.05) * (GALAXY_RADIUS_KLY - 3.5)
-      const twist = 2.65 * Math.log(1 + radius / 5.4)
-      const scatter = (isMajor ? 0.21 : 0.32) + radius * 0.0082
+      const radius = 3.2 + Math.pow(rand(), 1.08) * (GALAXY_RADIUS_KLY - 3.2)
+      const twist = 2.95 * Math.log(1 + radius / 5.0)
+      const scatter = (isMajor ? 0.11 : 0.19) + radius * 0.0032
       const angle = baseAngle + twist + gaussian(rand) * scatter
 
-      const jitterR = gaussian(rand) * (isMajor ? 1.1 : 1.7)
-      const finalR = Math.max(2.0, Math.min(GALAXY_RADIUS_KLY * 1.06, radius + jitterR))
+      const jitterR = gaussian(rand) * (isMajor ? 0.8 : 1.35)
+      const finalR = Math.max(2.0, Math.min(GALAXY_RADIUS_KLY * 1.03, radius + jitterR))
 
       x = Math.cos(angle) * finalR
       z = Math.sin(angle) * finalR
-      y = gaussian(rand) * (0.45 + 1.55 * Math.exp(-finalR / 14))
+      y = gaussian(rand) * (0.42 + 1.4 * Math.exp(-finalR / 14))
 
       const normR = finalR / GALAXY_RADIUS_KLY
       const tempRoll = rand()
-      if (isMajor && tempRoll < 0.44 * (1 - normR * 0.35)) {
-        rgb = lerpColor(STAR_IVORY, STAR_STEEL_BLUE, 0.35 + rand() * 0.65)
+      if (isMajor && tempRoll < 0.48 * (1 - normR * 0.25)) {
+        rgb = lerpColor(STAR_IVORY, STAR_STEEL_BLUE, 0.4 + rand() * 0.6)
       } else if (tempRoll > 0.72) {
-        rgb = lerpColor(STAR_GOLD, STAR_OCHRE_RIM, normR * 0.75 + rand() * 0.2)
+        rgb = lerpColor(STAR_GOLD, STAR_OCHRE_RIM, normR * 0.7 + rand() * 0.2)
       } else {
-        rgb = lerpColor(STAR_IVORY, STAR_GOLD, normR * 0.55)
+        rgb = lerpColor(STAR_IVORY, STAR_GOLD, normR * 0.45)
       }
 
-      const rareBright = rand() > 0.992 ? 2.4 : 0
-      size = 0.75 + Math.pow(rand(), 3.2) * (isMajor ? 2.0 : 1.6) + rareBright
-      lum = (isMajor ? 0.62 : 0.44) + (1 - normR) * 0.28 + (rareBright > 0 ? 0.35 : 0)
+      const rareBright = rand() > 0.988 ? 2.5 : 0
+      size = 0.95 + Math.pow(rand(), 2.9) * (isMajor ? 2.2 : 1.65) + rareBright
+      lum = (isMajor ? 0.78 : 0.5) + (1 - normR) * 0.24 + (rareBright > 0 ? 0.25 : 0)
     } else {
       // 稀疏晕星与盘间老龄恒星，赋予俯仰旋转时的 3D 视差
       const radius = 5 + Math.pow(rand(), 0.75) * (GALAXY_RADIUS_KLY * 1.08)
@@ -284,10 +286,10 @@ export function generateGalaxyBuffers({
 
   for (let i = 0; i < dustCount; i++) {
     const majorArm = (i % 2) * 2
-    const baseAngle = (majorArm / armCount) * Math.PI * 2 - 0.18
+    const baseAngle = (majorArm / armCount) * Math.PI * 2 - 0.16
     const radius = 6.5 + Math.pow(rand(), 1.05) * 39
-    const twist = 2.65 * Math.log(1 + radius / 5.4)
-    const angle = baseAngle + twist + gaussian(rand) * 0.16
+    const twist = 2.95 * Math.log(1 + radius / 5.0)
+    const angle = baseAngle + twist + gaussian(rand) * 0.12
 
     const idx = i * 3
     dustPositions[idx] = Math.cos(angle) * radius

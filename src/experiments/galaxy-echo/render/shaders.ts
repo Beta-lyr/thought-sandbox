@@ -36,8 +36,8 @@ export const GALAXY_STAR_VERTEX = /* glsl */ `
     vAlpha = aBrightness * twinkle * clamp(mask + vRingBoost * 0.85, 0.08, 1.0);
 
     float sizeScale = 1.0 + vRingBoost * 0.78;
-    float pointSize = aSize * sizeScale * uPixelRatio * (210.0 / viewDist);
-    gl_PointSize = clamp(pointSize, 1.15, 22.0);
+    float pointSize = aSize * sizeScale * uPixelRatio * (245.0 / viewDist);
+    gl_PointSize = clamp(pointSize, 1.25, 22.0);
     gl_Position = projectionMatrix * mvPos;
   }
 `

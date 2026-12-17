@@ -11,8 +11,8 @@ const CX = 320
 const CY = 220
 const OUTER_R = 166
 const RIM_R = 175
-const MID_R = 118
-const INNER_R = 64
+const MID_R = 108
+const INNER_R = 56
 
 const SECTOR_BOUNDARIES = [-90, -30, 30, 90, 150, -150]
 const TICKS = Array.from({ length: 24 }, (_, index) => index * 15 - 90)
@@ -35,7 +35,7 @@ export default function CelestialAtlas({
 
   return (
     <svg
-      viewBox="0 0 640 440"
+      viewBox="76 4 488 432"
       className="block h-auto w-full"
       role={isEmpty ? 'img' : 'group'}
       aria-label={
@@ -108,27 +108,27 @@ export default function CelestialAtlas({
             y1={start.y}
             x2={end.x}
             y2={end.y}
-            stroke="rgba(230, 224, 210, 0.12)"
+            stroke="rgba(230, 224, 210, 0.14)"
             strokeWidth="1"
           />
         )
       })}
 
-      {/* 主十字轴（极淡） */}
+      {/* 中心内环极淡十字轴（不贯穿领域文字） */}
       <line
         x1={CX}
-        y1={24}
+        y1={CY - INNER_R}
         x2={CX}
-        y2={416}
-        stroke="rgba(230, 224, 210, 0.06)"
+        y2={CY + INNER_R}
+        stroke="rgba(230, 224, 210, 0.08)"
         strokeWidth="1"
       />
       <line
-        x1={56}
+        x1={CX - INNER_R}
         y1={CY}
-        x2={584}
+        x2={CX + INNER_R}
         y2={CY}
-        stroke="rgba(230, 224, 210, 0.06)"
+        stroke="rgba(230, 224, 210, 0.08)"
         strokeWidth="1"
       />
 
@@ -144,7 +144,7 @@ export default function CelestialAtlas({
         00h
       </text>
       <text
-        x={514}
+        x={510}
         y={CY + 4}
         textAnchor="start"
         fill="var(--color-ink-muted)"
@@ -164,7 +164,7 @@ export default function CelestialAtlas({
         12h
       </text>
       <text
-        x={126}
+        x={130}
         y={CY + 4}
         textAnchor="end"
         fill="var(--color-ink-muted)"
@@ -174,19 +174,24 @@ export default function CelestialAtlas({
         18h
       </text>
 
-      {/* 六大领域象限标签 */}
+      {/* 六大领域象限标签（居中置于 MID_R=108 与 OUTER_R=166 环带之间，避免压线） */}
       {domains.map((domain) => {
-        const isVerticalSide = domain.angleDeg === 0 || domain.angleDeg === 180
-        const pos = polarPoint(isVerticalSide ? 132 : 140, domain.angleDeg)
+        const pos = polarPoint(137, domain.angleDeg)
         return (
           <g key={domain.id} aria-hidden="true">
             <text
               x={pos.x}
-              y={pos.y - 3}
+              y={pos.y - 4}
               textAnchor="middle"
-              fill="rgba(201, 175, 127, 0.72)"
+              fill="rgba(201, 175, 127, 0.78)"
               fontSize="12"
               fontFamily="var(--font-mono)"
+              style={{
+                paintOrder: 'stroke',
+                stroke: 'var(--color-plate)',
+                strokeWidth: '4px',
+                strokeLinejoin: 'round',
+              }}
             >
               {domain.code}
             </text>
@@ -194,9 +199,15 @@ export default function CelestialAtlas({
               x={pos.x}
               y={pos.y + 13}
               textAnchor="middle"
-              fill="rgba(230, 224, 210, 0.62)"
-              fontSize="12"
+              fill="rgba(230, 224, 210, 0.72)"
+              fontSize="13"
               fontFamily="var(--font-serif)"
+              style={{
+                paintOrder: 'stroke',
+                stroke: 'var(--color-plate)',
+                strokeWidth: '5px',
+                strokeLinejoin: 'round',
+              }}
             >
               {domain.name}
             </text>
@@ -284,11 +295,17 @@ export default function CelestialAtlas({
             />
             <text
               x={px}
-              y={py + (isSelected ? 32 : 26)}
+              y={py + (isSelected ? 30 : 25)}
               textAnchor="middle"
               fill={isSelected ? 'var(--color-ink)' : 'var(--color-ink-muted)'}
-              fontSize="12"
+              fontSize="13"
               fontFamily="var(--font-serif)"
+              style={{
+                paintOrder: 'stroke',
+                stroke: 'var(--color-plate)',
+                strokeWidth: '5px',
+                strokeLinejoin: 'round',
+              }}
             >
               {experiment.id} {experiment.title}
             </text>
