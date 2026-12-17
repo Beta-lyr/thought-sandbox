@@ -95,6 +95,26 @@ export const THOUGHT_DOMAINS: readonly ThoughtDomain[] = [
 
 /**
  * 诚实星图原则：此处仅登记真实已完成并可体验的作品（demo / published）。
- * 未开发的概念不在此占位，待首个实验完成后再接入。
+ * 未开发的概念不在此占位。
  */
-export const EXPERIMENTS: readonly ExperimentMeta[] = []
+export const EXPERIMENTS: readonly ExperimentMeta[] = [
+  {
+    slug: 'galaxy-echo',
+    id: '01',
+    title: '星河回响',
+    domainId: 'cosmos',
+    status: 'demo',
+    coord: {
+      ra: '21h 40m',
+      dec: '+42°',
+      x: 0.4,
+      y: 0.265,
+    },
+    question:
+      '抬头望见的星空从来不是“现在”——当光需要数万年穿过星系，我们同一眼看到的究竟是什么？',
+    medium: 'Three.js / GLSL',
+    epistemicNote:
+      '模拟与尺度示意：星系形态由对数旋臂模型程序化生成（非银河系实测星表），历史年代锚点仅用于直觉化对应光程距离。',
+    load: () => import('@/experiments/galaxy-echo'),
+  },
+]

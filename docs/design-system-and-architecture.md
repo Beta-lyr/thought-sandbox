@@ -109,7 +109,7 @@ src/
 
 - 维护 `THOUGHT_DOMAINS`（六大思想领域象限元数据：ID、名称、赤经方位范围、简要说明）。
 - 定义 `ExperimentMeta` 接口：`slug`、`id`、`title`、`domainId`、`status`（`'demo' | 'published'`）、`coord`（赤经/赤纬与星图位置）、`question`、`medium`、`epistemicNote`（区分史实/理论/虚构/模拟假设）、`load`（动态 `import()` 懒加载入口）。
-- `EXPERIMENTS` 数组在当前阶段保持为空（`[]`），严格遵守诚实星图原则。
+- `EXPERIMENTS` 仅登记真实已完成并可体验的作品（当前已登记 `01 星河回响` Demo），严格遵守诚实星图原则。
 - PixiJS、Three.js、D3 等重型库仅随对应作品的 `load` 动态引入，不进入站点首屏包。
 
 ### 4.5 单个实验内部分层（后续验证）
@@ -122,5 +122,5 @@ src/
 
 ## 5. 当前阶段状态
 
-- **已完成**：固定本设计规范文档、建立色彩与排版 Tokens、实现 `registry.ts` 空注册表与六大领域象限、完成 `SiteLayout` 与 `/`、`/lab`、`/about`、404 页面重构，并打通 `ExperimentLayout`、`/lab/:slug` 动态懒加载路由及错误边界。
-- **下一步**：确定首个思想实验 Demo 的玩法规则、体验瞬间与渲染技术选型后再独立实现；尚未安装 PixiJS / Three.js / D3 等渲染依赖。
+- **已完成**：固定本设计规范文档、建立色彩与排版 Tokens、完成 `SiteLayout` / `ExperimentLayout` 双布局与 `/`、`/lab`、`/about`、404 页面重构，并接入首个 Three.js + GLSL 懒加载 Demo《星河回响》（`/lab/galaxy-echo`）。
+- **下一步**：在真实浏览器与部署环境中验证《星河回响》的视觉质感、光速球壳交互与性能表现，再决定打磨为正式版或推进下一件思想实验。
