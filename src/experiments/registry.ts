@@ -117,4 +117,23 @@ export const EXPERIMENTS: readonly ExperimentMeta[] = [
       '模拟与尺度示意：星系形态由对数旋臂模型程序化生成（非银河系实测星表），历史年代锚点仅用于直觉化对应光程距离。',
     load: () => import('@/experiments/galaxy-echo'),
   },
+  {
+    slug: 'mortal-journey-map',
+    id: '02',
+    title: '凡人行迹图',
+    domainId: 'history',
+    status: 'demo',
+    coord: {
+      ra: '02h 20m',
+      dec: '+42°',
+      x: 0.587,
+      y: 0.296,
+    },
+    question:
+      '在数百年修仙跨度里，主角与故人的轨迹如何分合交错，又如何各自止步于不同的年代与海域？',
+    medium: 'Canvas 2D / 古卷舆图',
+    epistemicNote:
+      '非官方同人示意地图：地理版图与 18 个前期节点（七玄门 → 越国 → 乱星海）依据公开设定与常见书迷年表近似编排，部分岁数版本略有出入，不包含小说原文段落。',
+    load: () => import('@/experiments/mortal-journey-map'),
+  },
 ]

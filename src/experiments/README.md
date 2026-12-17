@@ -11,4 +11,4 @@
 - 允许不同实验采用不同的表现形式和技术方案。
 - 不为尚不存在的需求提前设计通用游戏引擎。
 
-当前已接入首个 Demo 模块：`galaxy-echo/`（《星河回响》，Three.js + GLSL 懒加载分包），通过 `registry.ts` 登记并在首页「宇宙与存在」象限显示真实星标。完整规范见 [docs/design-system-and-architecture.md](../../docs/design-system-and-architecture.md)。
+当前已接入两个独立 Demo 模块：`galaxy-echo/`（《星河回响》，Three.js + GLSL）与 `mortal-journey-map/`（《凡人行迹图》，Canvas 2D 古卷水墨舆图），均通过 `registry.ts` 按需懒加载登记并在首页星图对应象限显示真实星标。完整规范见 [docs/design-system-and-architecture.md](../../docs/design-system-and-architecture.md)。

@@ -109,7 +109,7 @@ src/
 
 - 维护 `THOUGHT_DOMAINS`（六大思想领域象限元数据：ID、名称、赤经方位范围、简要说明）。
 - 定义 `ExperimentMeta` 接口：`slug`、`id`、`title`、`domainId`、`status`（`'demo' | 'published'`）、`coord`（赤经/赤纬与星图位置）、`question`、`medium`、`epistemicNote`（区分史实/理论/虚构/模拟假设）、`load`（动态 `import()` 懒加载入口）。
-- `EXPERIMENTS` 仅登记真实已完成并可体验的作品（当前已登记 `01 星河回响` Demo），严格遵守诚实星图原则。
+- `EXPERIMENTS` 仅登记真实已完成并可体验的作品（当前已登记 `01 星河回响` 与 `02 凡人行迹图` 两个 Demo），严格遵守诚实星图原则。
 - PixiJS、Three.js、D3 等重型库仅随对应作品的 `load` 动态引入，不进入站点首屏包。
 
 ### 4.5 单个实验内部分层（后续验证）
@@ -122,5 +122,5 @@ src/
 
 ## 5. 当前阶段状态
 
-- **已完成**：固定本设计规范文档、建立色彩与排版 Tokens、完成 `SiteLayout` / `ExperimentLayout` 双布局与 `/`、`/lab`、`/about`、404 页面重构，并接入首个 Three.js + GLSL 懒加载 Demo《星河回响》（`/lab/galaxy-echo`）。
-- **下一步**：在真实浏览器与部署环境中验证《星河回响》的视觉质感、光速球壳交互与性能表现，再决定打磨为正式版或推进下一件思想实验。
+- **已完成**：固定本设计规范文档、建立色彩与排版 Tokens、完成 `SiteLayout` / `ExperimentLayout` 双布局与 `/`、`/lab`、`/about`、404 页面重构，并接入两个独立懒加载 Demo：《星河回响》（`/lab/galaxy-echo`，Three.js + GLSL）与《凡人行迹图》（`/lab/mortal-journey-map`，Canvas 2D 古卷水墨舆图）。
+- **下一步**：对比体验多个 Demo 方向，根据叙事吸引度、视觉质感与扩展成本决定后续重点打磨的作品。
